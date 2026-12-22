@@ -9,6 +9,16 @@
 			<?php else: ?>
 				Fahrplan language not set.
 			<?php endif; ?>
+			<?php if (isset($parentProperties['Fahrplan.Interpretations'])):
+				$interpretations = json_decode(
+					$parentProperties['Fahrplan.Interpretations']['value'],
+					true
+				);
+				if (is_array($interpretations) and !empty($interpretations)): ?>
+					<br />Interpretations are set as
+					<strong><?= h(implode(', ', $interpretations)); ?></strong>.
+				<?php endif;
+			endif; ?>
 		</span>
 	</li>
 <?php endif; ?>
