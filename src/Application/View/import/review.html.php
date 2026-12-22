@@ -23,7 +23,18 @@
 							<?php foreach ($ticket['Properties'] as $property): ?>
 								<tr>
 									<th><?= h($property['name']); ?></th>
-									<td><code><ins><?= h($property['value']); ?></ins></code></td>
+									<td><code><ins><?php 
+										if ($property['name'] === 'Fahrplan.Interpretations') {
+											$interpretations = json_decode($property['value']);
+											if (is_array($interpretations)) {
+												echo h(implode(', ', $interpretations));
+											} else {
+												echo h($property['value']);
+											}
+										} else {
+											echo h($property['value']);
+										}
+									?></ins></code></td>
 								</tr>
 							<?php endforeach; ?>
 						</table>
@@ -64,19 +75,30 @@
 									</th>
 									<td>
 										<code>
-											<?php if (!isset($property['_previous'])):
-												if (!empty($property['value'])): ?>
-													<ins><?= h($property['value']); ?></ins>
-												<?php else: ?>
-													&nbsp;
-												<?php endif;
-											elseif (!empty($property['_destroy'])): ?>
-												<del><?= h($property['_previous']); ?></del>
-											<?php else: ?>
-												<del><?= h($property['_previous']); ?></del>
-												</code><code>
-												<ins><?= h(str_replace(["\r", "\n"], ['\r', '\n'], $property['value'])); ?></ins>
-											<?php endif; ?>
+											<?php 
+												$formatValue = function($value, $propertyName) {
+													if ($propertyName === 'Fahrplan.Interpretations') {
+														$decoded = json_decode($value);
+														if (is_array($decoded)) {
+															return implode(', ', $decoded);
+														}
+													}
+													return $value;
+												};
+												
+												if (!isset($property['_previous'])):
+													if (!empty($property['value'])): ?>
+														<ins><?= h($formatValue($property['value'], $property['name'])); ?></ins>
+													<?php else: ?>
+														&nbsp;
+													<?php endif;
+													elseif (!empty($property['_destroy'])): ?>
+														<del><?= h($formatValue($property['_previous'], $property['name'])); ?></del>
+													<?php else: ?>
+														<del><?= h($formatValue($property['_previous'], $property['name'])); ?></del>
+														</code><code>
+														<ins><?= h(str_replace(["\r", "\n"], ['\r', '\n'], $formatValue($property['value'], $property['name']))); ?></ins>
+													<?php endif; ?>
 										</code>
 									</td>
 								</tr>

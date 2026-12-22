@@ -543,6 +543,27 @@
 							'1' : '0'
 					];
 				}
+				
+				if (isset($event->recording->audios)) {
+					$interpretations = [];
+					foreach ($event->recording->audios->audio as $audio) {
+						$audioAttributes = $audio->attributes();
+						if (
+							isset($audioAttributes['language']) and
+							isset($audioAttributes['type']) and
+							(string) $audioAttributes['type'] === 'interpretation'
+						) {
+							$interpretations[] = (string) $audioAttributes['language'];
+						}
+					}
+					
+					if (!empty($interpretations)) {
+						$ticket['Properties']['Fahrplan.Interpretations'] = [
+							'name' => 'Fahrplan.Interpretations',
+							'value' => json_encode($interpretations)
+						];
+					}
+				}
 			}
 			
 			// Remove empty properties

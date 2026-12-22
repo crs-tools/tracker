@@ -19,6 +19,18 @@
 	</p></li>
 <?php endif; ?>
 
+<?php if (isset($parentProperties['Fahrplan.Interpretations'])):
+	$interpretations = json_decode(
+		$parentProperties['Fahrplan.Interpretations']['value'],
+		true
+	);
+	if (is_array($interpretations) and !empty($interpretations)): ?>
+		<li><p>Interpretations were set as
+			<strong><?= h(implode(', ', $interpretations)); ?></strong>.
+		</p></li>
+	<?php endif;
+endif; ?>
+
 <?php if ($project->hasEncodingProfilePublishingURL($ticket)): ?>
 	<li><p>The file maybe available <?= $this->a($project->getEncodingProfilePublishingURL($ticket), 'as download'); ?>.</p></li>
 <?php endif; ?>
